@@ -1,0 +1,321 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>PARK-IQ AI</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=1001">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                {% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'parking_grid' %}">Find Parking</a>
+                    <a href="{% url 'smart_map' %}">Smart Map</a>
+                    <a href="{% url 'bookings' %}">Bookings</a>
+                    <a href="{% url 'vehicles' %}">Vehicles</a>
+                    <a href="{% url 'wallet' %}">Wallet</a>
+                    <a href="{% url 'notifications' %}">Notifications</a>
+                    <a href="{% url 'assistant' %}">AI Assistant</a>
+                    <a href="{% url 'subscriptions' %}">Plans</a>
+                    <a href="{% url 'complaints' %}">Complaints</a>
+                    <a href="{% url 'profile' %}">Profile</a>
+
+                    <a href="#" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                        Logout
+                    </a>
+
+                {% elif request.user.is_authenticated and request.user.is_staff %}
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'dashboard' %}">Dashboard</a>
+                    <a href="{% url 'admin_parking' %}">Manage Parking</a>
+                    <a href="{% url 'reports' %}">Reports</a>
+                    <a href="{% url 'admin_notifications' %}">Notifications</a>
+                    <a href="{% url 'admin_complaints' %}">Complaints</a>
+                    <a href="{% url 'admin_wallets' %}">Wallets</a>
+                    <a href="{% url 'admin_payments' %}">Payments & Refunds</a>
+
+                    <a href="#" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                        Logout
+                    </a>
+
+                {% else %}
+                    <a href="{% url 'parking_grid' %}">Find Parking</a>
+                    <a href="{% url 'login' %}">Login</a>
+                    <a class="nav-btn" href="{% url 'register' %}">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <section class="hero">
+            <div>
+                <span class="pill">AI Powered Smart City Parking Platform</span>
+
+                <h1>Find, reserve, pay and access parking in real time.</h1>
+
+                <p>
+                    PARK-IQ AI is a professional parking space finder and management platform with QR entry,
+                    EV charging slots, vehicle profiles, subscription plans, analytics and AI demand prediction.
+                </p>
+
+                <div class="actions">
+
+                    {% if not request.user.is_authenticated %}
+                        <a href="{% url 'parking_grid' %}" class="btn-main">
+                            Find Parking Now
+                        </a>
+
+                        <a href="{% url 'register' %}" class="btn-soft">
+                            Create User Account
+                        </a>
+
+                    {% elif request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                        <a href="{% url 'parking_grid' %}" class="btn-main">
+                            Find Parking Now
+                        </a>
+
+                        <a href="{% url 'bookings' %}" class="btn-soft">
+                            My Bookings
+                        </a>
+
+                    {% elif request.user.is_authenticated and request.user.is_staff %}
+                        <a href="{% url 'dashboard' %}" class="btn-main">
+                            Admin Dashboard
+                        </a>
+
+                        <a href="{% url 'admin_parking' %}" class="btn-soft">
+                            Manage Parking
+                        </a>
+                    {% endif %}
+
+                </div>
+
+                <div class="stat-row">
+                    <div class="card">
+                        <span class="muted">Available Slots</span>
+                        <strong class="big" id="homeSlots">0</strong>
+                    </div>
+
+                    <div class="card">
+                        <span class="muted">Occupancy</span>
+                        <strong class="big" id="homeOccupancy">0%</strong>
+                    </div>
+
+                    <div class="card">
+                        <span class="muted">Active Bookings</span>
+                        <strong class="big" id="homeBookings">0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="preview-map">
+                    <div class="route"></div>
+                    <span class="pin green">P</span>
+                    <span class="pin red">P</span>
+                    <span class="pin blue">EV</span>
+                    <span class="pin purple">R</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <span class="eyebrow">Live Parking Finder</span>
+                <h2>Parking areas from your database</h2>
+            </div>
+
+            <div class="search-row">
+                <input id="parkingSearch" placeholder="Search parking area, EV, address...">
+                <button class="btn-main" id="searchBtn" type="button">Search</button>
+
+                {% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+                    <a class="btn-soft" href="{% url 'smart_map' %}">Smart Map</a>
+                {% else %}
+                    <a class="btn-soft" href="{% url 'login' %}">Login to View Map</a>
+                {% endif %}
+            </div>
+
+            <div class="grid-3" id="parkingResults">
+                <div class="card">Loading parking areas...</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <span class="eyebrow">Recent Notifications</span>
+                <h2>Latest system messages</h2>
+            </div>
+
+            <div id="homeNotifications" class="home-notifications">
+
+                {% if request.user.is_authenticated and not request.user.is_staff and not request.user.is_superuser %}
+
+                    {% for n in latest_notifications %}
+                        <article class="card home-notification-card {% if n.is_read %}read{% else %}unread{% endif %}">
+                            <div class="home-notification-icon">
+                                🔔
+                            </div>
+
+                            <div>
+                                <h3>{{ n.title }}</h3>
+                                <p class="muted">{{ n.message }}</p>
+                                <small class="muted">{{ n.created_at|date:"d M Y, h:i A" }}</small>
+                            </div>
+
+                            {% if n.is_read %}
+                                <span class="badge green">Read</span>
+                            {% else %}
+                                <span class="badge amber">Unread</span>
+                            {% endif %}
+                        </article>
+                    {% empty %}
+                        <div class="card">
+                            <h3>No recent messages</h3>
+                            <p class="muted">Your system notifications will appear here.</p>
+                        </div>
+                    {% endfor %}
+
+                    <div style="margin-top:16px">
+                        <a class="btn-main" href="{% url 'notifications' %}">View All Notifications</a>
+                    </div>
+
+                {% elif request.user.is_authenticated and request.user.is_staff %}
+
+                    <div class="card">
+                        <h3>Admin mode</h3>
+                        <p class="muted">
+                            Use Send Notifications from the admin dashboard to broadcast messages to users.
+                        </p>
+                        <a class="btn-main" href="{% url 'admin_notifications' %}">Send Notifications</a>
+                    </div>
+
+                {% else %}
+
+                    <div class="card">
+                        <h3>Login to view messages</h3>
+                        <p class="muted">System notifications and parking alerts will appear here after login.</p>
+                        <a class="btn-main" href="{% url 'login' %}">User Login</a>
+                    </div>
+
+                {% endif %}
+
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <span class="eyebrow">Professional Features</span>
+                <h2>Fully connected core modules</h2>
+            </div>
+
+            <div class="grid-3">
+                <div class="card">
+                    <h3>QR Entry</h3>
+                    <p class="muted">Every booking generates a real QR image stored in media.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Payment Flow</h3>
+                    <p class="muted">Bookings have payment status, transaction ID and receipt page.</p>
+                </div>
+
+                <div class="card">
+                    <h3>EV Management</h3>
+                    <p class="muted">EV-ready slots track charger availability and charging status.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Vehicles</h3>
+                    <p class="muted">Users can add vehicles and attach them to bookings.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Subscriptions</h3>
+                    <p class="muted">Free, Premium and Enterprise plans are database controlled.</p>
+                </div>
+
+                <div class="card">
+                    <h3>AI Prediction</h3>
+                    <p class="muted">Demand forecast reads live occupancy and booking data.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="logoutModal" class="logout-modal">
+        <div class="logout-box">
+            <h3>Confirm Logout</h3>
+
+            <p>
+                <strong id="logoutUserName"></strong>, are you sure you want to logout?
+            </p>
+
+            <div class="logout-actions">
+                <button type="button" class="btn-soft" onclick="closeLogoutModal()">
+                    Cancel
+                </button>
+
+                <a href="{% url 'logout' %}" class="btn-main">
+                    Yes, Logout
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="shell footer">
+        PARK-IQ AI • Intelligent Parking Space Finder & Management Platform
+    </footer>
+
+    <script>
+        function confirmLogout(event, username) {
+            event.preventDefault();
+
+            const modal = document.getElementById("logoutModal");
+            const nameBox = document.getElementById("logoutUserName");
+
+            if (nameBox) {
+                nameBox.textContent = username;
+            }
+
+            if (modal) {
+                modal.style.display = "flex";
+            }
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById("logoutModal");
+
+            if (modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        window.addEventListener("click", function(event) {
+            const modal = document.getElementById("logoutModal");
+
+            if (event.target === modal) {
+                closeLogoutModal();
+            }
+        });
+    </script>
+
+    <script src="{% static 'js/home.js' %}?v=1001"></script>
+
+</body>
+
+</html>

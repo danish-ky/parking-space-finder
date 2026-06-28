@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Wallet | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Wallet for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'parking_grid' %}">
+                Book Parking
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">Digital Wallet</span>
+
+            <h1 class="page-title">
+                Manage wallet balance and transactions.
+            </h1>
+
+            <p class="muted">
+                Add demo money to your PARK-IQ wallet and use it for parking payments.
+            </p>
+        </section>
+
+        <section class="wallet-layout">
+
+            <div class="card wallet-balance-card">
+                <span class="eyebrow">Current Balance</span>
+
+                <h2 id="walletBalance">₹0.00</h2>
+
+                <p class="muted">
+                    Use wallet balance to pay for parking bookings instantly.
+                </p>
+
+                <form id="addMoneyForm" class="wallet-form">
+                    <label>Add Demo Money</label>
+
+                    <input type="number" name="amount" min="1" max="10000" placeholder="Enter amount" required>
+
+                    <button class="btn-main" type="submit">
+                        Add Money
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <span class="eyebrow">Wallet Transactions</span>
+
+                <h2>Recent Activity</h2>
+
+                <div id="walletTransactions" class="wallet-transactions">
+                    <div class="card">Loading transactions...</div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="{% static 'js/wallet.js' %}?v=200"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

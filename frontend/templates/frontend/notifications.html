@@ -1,0 +1,313 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'subscriptions' %}">Plans</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'assistant' %}">AI Assistant</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Notifications for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'bookings' %}">
+                View Bookings
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">Smart Notifications</span>
+
+            <h1 class="page-title">
+                Alerts, booking updates and access messages.
+            </h1>
+
+            <p class="muted">
+                You will receive notifications for slot booking, payment, admin access approval, checkout and
+                subscription activity.
+            </p>
+        </section>
+
+        <section class="card">
+            <div class="tools">
+                <input id="notificationSearch" type="search" placeholder="Search notifications...">
+
+                <select id="readFilter">
+                    <option value="">All</option>
+                    <option value="unread">Unread</option>
+                    <option value="read">Read</option>
+                </select>
+
+                <button class="btn-main" id="refreshBtn" type="button">
+                    Refresh
+                </button>
+            </div>
+
+            <div id="notificationList" class="notification-list">
+                <div class="card">Loading notifications...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        let allNotifications = [];
+
+        async function apiFetch(url) {
+            const response = await fetch(url, {
+                credentials: "same-origin"
+            });
+
+            const data = await response.json().catch(() => []);
+
+            if (!response.ok) {
+                throw new Error(data.error || data.detail || "Request failed");
+            }
+
+            return data;
+        }
+
+        function getCSRFToken() {
+            const metaToken = document.querySelector('meta[name="csrf-token"]');
+
+            if (metaToken && metaToken.content && metaToken.content !== "NOTPROVIDED") {
+                return metaToken.content;
+            }
+
+            const cookies = document.cookie ? document.cookie.split(";") : [];
+
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+
+                if (cookie.startsWith("csrftoken=")) {
+                    return decodeURIComponent(cookie.substring("csrftoken=".length));
+                }
+            }
+
+            return "";
+        }
+
+        async function apiPost(url) {
+            const response = await fetch(url, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCSRFToken()
+                },
+                body: JSON.stringify({})
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                throw new Error(data.error || data.detail || "Request failed");
+            }
+
+            return data;
+        }
+
+        function toast(message) {
+            const toastBox = document.getElementById("toast");
+
+            if (!toastBox) {
+                alert(message);
+                return;
+            }
+
+            toastBox.textContent = message;
+            toastBox.style.display = "block";
+
+            setTimeout(() => {
+                toastBox.style.display = "none";
+            }, 3000);
+        }
+
+        function icon(title) {
+            const text = (title || "").toLowerCase();
+
+            if (text.includes("payment")) return "💳";
+            if (text.includes("access")) return "✅";
+            if (text.includes("cancel")) return "❌";
+            if (text.includes("checkout")) return "🚗";
+            if (text.includes("subscription")) return "⭐";
+            if (text.includes("reserved")) return "🅿️";
+            if (text.includes("emergency")) return "🚨";
+            if (text.includes("maintenance")) return "🛠️";
+            if (text.includes("promotion")) return "🎁";
+
+            return "🔔";
+        }
+
+        function formatDate(value) {
+            if (!value) {
+                return "Just now";
+            }
+
+            return new Date(value).toLocaleString();
+        }
+
+        function renderNotifications(list) {
+            const box = document.getElementById("notificationList");
+
+            if (!box) {
+                console.error("notificationList not found");
+                return;
+            }
+
+            if (!list.length) {
+                box.innerHTML = `
+            <div class="card">
+                <h3>No notifications found</h3>
+                <p class="muted">Your booking and parking updates will appear here.</p>
+            </div>
+        `;
+                return;
+            }
+
+            box.innerHTML = list.map(n => `
+        <article class="card notification-card ${n.is_read ? "read" : "unread"}">
+            <div class="notification-icon">
+                ${icon(n.title)}
+            </div>
+
+            <div class="notification-content">
+                <div class="notification-head">
+                    <h3>${n.title || "Notification"}</h3>
+
+                    <span class="badge ${n.is_read ? "green" : "amber"}">
+                        ${n.is_read ? "Read" : "Unread"}
+                    </span>
+                </div>
+
+                <p class="muted">${n.message || ""}</p>
+
+                <small class="muted">
+                    ${formatDate(n.created_at)}
+                </small>
+            </div>
+
+            <div class="notification-actions">
+                ${n.is_read
+                    ? `<span class="muted">Done</span>`
+                    : `<button class="btn-soft" type="button" onclick="markRead(${n.id})">Mark Read</button>`
+                }
+            </div>
+        </article>
+    `).join("");
+        }
+
+        function filterNotifications() {
+            const search = document.getElementById("notificationSearch")?.value.toLowerCase().trim() || "";
+            const readFilter = document.getElementById("readFilter")?.value || "";
+
+            let filtered = allNotifications;
+
+            if (readFilter === "read") {
+                filtered = filtered.filter(n => n.is_read);
+            }
+
+            if (readFilter === "unread") {
+                filtered = filtered.filter(n => !n.is_read);
+            }
+
+            if (search) {
+                filtered = filtered.filter(n => {
+                    return `${n.title || ""} ${n.message || ""}`.toLowerCase().includes(search);
+                });
+            }
+
+            renderNotifications(filtered);
+        }
+
+        async function loadNotifications() {
+            const box = document.getElementById("notificationList");
+
+            try {
+                if (box) {
+                    box.innerHTML = `<div class="card">Loading notifications...</div>`;
+                }
+
+                allNotifications = await apiFetch("/api/bookings/notifications/");
+                filterNotifications();
+
+            } catch (error) {
+                if (box) {
+                    box.innerHTML = `
+                <div class="card">
+                    <h3>Could not load notifications</h3>
+                    <p class="muted">${error.message}</p>
+                </div>
+            `;
+                }
+
+                toast(error.message);
+            }
+        }
+
+        async function markRead(notificationId) {
+            try {
+                const data = await apiPost(`/api/bookings/notifications/${notificationId}/read/`);
+                toast(data.message || "Notification marked as read");
+                await loadNotifications();
+            } catch (error) {
+                toast(error.message);
+            }
+        }
+
+        window.markRead = markRead;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            console.log("INLINE NOTIFICATIONS SCRIPT LOADED");
+
+            loadNotifications();
+
+            document.getElementById("notificationSearch")?.addEventListener("input", filterNotifications);
+            document.getElementById("readFilter")?.addEventListener("change", filterNotifications);
+            document.getElementById("refreshBtn")?.addEventListener("click", loadNotifications);
+
+            setInterval(loadNotifications, 10000);
+        });
+    </script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

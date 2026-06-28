@@ -1,0 +1,239 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Smart Map | PARK-IQ AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=704">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'smart_map' %}">Smart Map</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'assistant' %}">AI Assistant</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell smart-map-page">
+
+        <div class="user-banner">
+            <span>
+                Smart map for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'parking_grid' %}">
+                Open Slot Finder
+            </a>
+        </div>
+
+        <section class="page-head smart-map-hero">
+            <span class="eyebrow">Google Maps Connected</span>
+
+            <h1 class="page-title">
+                Real parking locations with live availability.
+            </h1>
+
+            <p class="muted">
+                View parking areas on Google Maps, find nearest parking, check availability symbols,
+                EV slots and open directions.
+            </p>
+        </section>
+
+        <section class="card smart-map-control-card">
+            <div class="smart-map-controls">
+
+                <input
+                    id="mapSearch"
+                    type="search"
+                    placeholder="Search parking area, address, EV, security..."
+                >
+
+                <select id="mapFilter">
+                    <option value="">All Areas</option>
+                    <option value="available">Available</option>
+                    <option value="high_demand">High Demand</option>
+                    <option value="almost_full">Almost Full</option>
+                    <option value="ev">EV Slots</option>
+                </select>
+
+                <button class="nearest-action-btn" id="findNearestBtn" type="button">
+                    📍 Find Nearest Parking
+                </button>
+
+                <button class="nearest-reset-btn" id="resetNearestBtn" type="button">
+                    Reset Nearest
+                </button>
+
+                <button class="btn-main refresh-map-btn" id="refreshMapBtn" type="button">
+                    Refresh
+                </button>
+
+            </div>
+        </section>
+
+        <section class="smart-google-map-layout">
+
+            <div class="card google-map-card">
+                <div id="googleMap" class="google-map-box">
+                    Loading Google Map...
+                </div>
+
+                <div class="google-map-legend">
+                    <span><i class="legend-dot green-dot"></i> Available</span>
+                    <span><i class="legend-dot amber-dot"></i> High Demand</span>
+                    <span><i class="legend-dot red-dot"></i> Almost Full</span>
+                    <span><i class="legend-dot blue-dot"></i> EV Slots</span>
+                </div>
+            </div>
+
+            <aside class="card map-summary-panel">
+                <span class="eyebrow">Map Summary</span>
+
+                <div class="map-summary-grid">
+                    <div>
+                        <strong id="mapAreas">0</strong>
+                        <span>Areas</span>
+                    </div>
+
+                    <div>
+                        <strong id="mapSlots">0</strong>
+                        <span>Total Slots</span>
+                    </div>
+
+                    <div>
+                        <strong id="mapAvailable">0</strong>
+                        <span>Available</span>
+                    </div>
+
+                    <div>
+                        <strong id="mapEV">0</strong>
+                        <span>EV Slots</span>
+                    </div>
+                </div>
+
+                <p class="muted">
+                    Click a marker or area card to view parking details, directions and slot booking options.
+                </p>
+            </aside>
+
+        </section>
+
+        <section class="section">
+            <div class="section-head">
+                <span class="eyebrow">Parking Areas</span>
+                <h2>Google Maps connected locations</h2>
+                <p class="muted">
+                    Browse all available parking areas. After clicking Find Nearest Parking,
+                    these cards will show distance from your current location.
+                </p>
+            </div>
+
+            <div id="mapAreaList" class="grid-3">
+                <div class="card">Loading parking areas...</div>
+            </div>
+        </section>
+
+        <section id="nearestParkingSection" class="nearest-parking-section" style="display: none;">
+            <div class="section-head">
+                <span class="eyebrow">Nearest Results</span>
+                <h2>Nearest Parking Areas</h2>
+                <p class="muted">
+                    These parking areas are sorted based on your current location.
+                    Click any card or Book Slot button to open slot booking.
+                </p>
+            </div>
+
+            <div id="nearestParkingList" class="nearest-parking-list">
+                <div class="card">Nearest parking results will appear here.</div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="logoutModal" class="logout-modal">
+        <div class="logout-box">
+            <h3>Confirm Logout</h3>
+            <p>
+                <strong id="logoutUserName"></strong>,
+                are you sure you want to logout?
+            </p>
+
+            <div class="logout-actions">
+                <button type="button" class="btn-soft" onclick="closeLogoutModal()">
+                    Cancel
+                </button>
+
+                <a href="{% url 'logout' %}" class="btn-main">
+                    Yes, Logout
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmLogout(event, username) {
+            event.preventDefault();
+
+            const modal = document.getElementById("logoutModal");
+            const nameBox = document.getElementById("logoutUserName");
+
+            if (nameBox) {
+                nameBox.textContent = username;
+            }
+
+            if (modal) {
+                modal.style.display = "flex";
+            }
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById("logoutModal");
+
+            if (modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        window.addEventListener("click", function (event) {
+            const modal = document.getElementById("logoutModal");
+
+            if (event.target === modal) {
+                closeLogoutModal();
+            }
+        });
+    </script>
+
+    <script src="{% static 'js/smart_map.js' %}?v=704"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+    <script async defer
+        src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initSmartGoogleMap">
+    </script>
+
+</body>
+
+</html>

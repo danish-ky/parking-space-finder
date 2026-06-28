@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Subscriptions | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="#" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Subscription plans for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'parking_grid' %}">
+                Find Parking
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">Subscription System</span>
+
+            <h1 class="page-title">
+                Choose a parking plan.
+            </h1>
+
+            <p class="muted">
+                Free plan activates instantly. Premium and Enterprise plans use Razorpay test payment.
+            </p>
+        </section>
+
+        <section class="card current-plan-box">
+            <span class="eyebrow">Current Plan</span>
+            <div id="currentPlan">Loading subscription...</div>
+        </section>
+
+        <section id="plans" class="grid-3">
+            <div class="card">Loading plans...</div>
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="{% static 'js/subscriptions.js' %}?v=50"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

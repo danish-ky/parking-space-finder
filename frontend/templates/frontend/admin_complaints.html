@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Admin Complaints | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav class="nav">
+        <a class="logo" href="{% url 'home' %}">
+            <span>PARK</span>-IQ AI
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'reports' %}">Reports</a>
+            <a href="{% url 'admin_notifications' %}">Send Notifications</a>
+            <a href="{% url 'admin_complaints' %}">Complaints</a>
+            <span class="nav-user">{{ request.user.username }}</span>
+            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="shell">
+
+    <div class="user-banner">
+        <span>
+            Admin complaints for <strong>{{ request.user.username }}</strong>
+        </span>
+
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="page-head">
+        <span class="eyebrow">Admin Complaint Center</span>
+
+        <h1 class="page-title">
+            Review and resolve user complaints.
+        </h1>
+
+        <p class="muted">
+            Update complaint status and send automatic notification to the user.
+        </p>
+    </section>
+
+    <section class="card">
+        <div id="adminComplaintList" class="admin-complaint-list">
+            <div class="card">Loading complaints...</div>
+        </div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="{% static 'js/admin_complaints.js' %}?v=10"></script>
+
+</body>
+</html>

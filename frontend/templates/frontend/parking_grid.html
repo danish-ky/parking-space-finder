@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Find Parking | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'bookings' %}">My Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'assistant' %}">AI Assistant</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+                <a href="{% url 'profile' %}">Profile</a>
+                
+
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Welcome <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'bookings' %}">
+                My bookings
+            </a>
+        </div>
+
+        <span class="eyebrow">Smart Parking Finder</span>
+
+        <h1 class="page-title">
+            Choose a parking slot in real time.
+        </h1>
+
+        <p class="muted">
+            Search, filter EV slots, reserve, pay and use QR access.
+        </p>
+
+        <section class="card">
+            <div class="tools">
+                <input id="slotSearch" type="search" placeholder="Search slot, parking area, status...">
+
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="available">Available</option>
+                    <option value="reserved">Reserved</option>
+                    <option value="occupied">Occupied</option>
+                </select>
+
+                <button class="btn-main" id="refreshBtn" type="button">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="grid-4">
+                <div class="card">
+                    <span class="muted">Total</span>
+                    <strong class="big" id="totalSlots">0</strong>
+                </div>
+
+                <div class="card">
+                    <span class="muted">Available</span>
+                    <strong class="big" id="availableSlots">0</strong>
+                </div>
+
+                <div class="card">
+                    <span class="muted">Reserved</span>
+                    <strong class="big" id="reservedSlots">0</strong>
+                </div>
+
+                <div class="card">
+                    <span class="muted">Occupied</span>
+                    <strong class="big" id="occupiedSlots">0</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="slot-grid" id="slotGrid">
+                <div class="card">Loading slots...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="bookingModal" class="modal">
+        <div class="modal-box">
+            <button class="close" id="closeModal" type="button">×</button>
+
+            <h2>Reserve Slot</h2>
+
+            <div id="selectedSlotInfo"></div>
+
+            <label for="vehicleSelect">Select Vehicle</label>
+
+            <select id="vehicleSelect">
+                <option value="">Loading vehicles...</option>
+            </select>
+
+            <p class="vehicle-help" id="vehicleHelp">
+                <span>Select one of your saved vehicles.</span>
+
+                <a href="{% url 'vehicles' %}" class="add-vehicle-mini">
+                    + Add vehicle
+                </a>
+            </p>
+
+            <label for="bookingHours">Hours</label>
+
+            <input id="bookingHours" type="number" min="1" value="2">
+
+            <div id="bookingEstimate" class="booking-estimate">
+                Estimated total will appear here.
+            </div>
+
+            <button class="btn-main" id="confirmBookingBtn" type="button">
+                Confirm Booking & Continue to Payment
+            </button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="{% static 'js/parking.js' %}?v=90"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

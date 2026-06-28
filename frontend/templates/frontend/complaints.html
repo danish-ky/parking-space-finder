@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Complaints | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'profile' %}">Profile</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Complaints for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'bookings' %}">
+                My Bookings
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">Complaint / Incident Management</span>
+
+            <h1 class="page-title">
+                Report parking issues and track status.
+            </h1>
+
+            <p class="muted">
+                Submit payment, access, vehicle, security or wrong slot complaints. Admin will review and update the
+                status.
+            </p>
+        </section>
+
+        <section class="complaint-layout">
+
+            <form class="card complaint-form" id="complaintForm">
+                <span class="eyebrow">New Complaint</span>
+
+                <h2>Submit Complaint</h2>
+
+                <label>Complaint Type</label>
+                <select name="complaint_type" required>
+                    <option value="">Select type</option>
+                    <option value="payment">Payment Issue</option>
+                    <option value="access">Parking Access Issue</option>
+                    <option value="damage">Vehicle Damage</option>
+                    <option value="security">Security Issue</option>
+                    <option value="wrong_slot">Wrong Slot Occupied</option>
+                    <option value="other">Other</option>
+                </select>
+
+                <label>Title</label>
+                <input name="title" type="text" placeholder="Short title" required>
+
+                <label>Description</label>
+                <textarea name="description" rows="6" placeholder="Explain your issue..." required></textarea>
+
+                <button class="btn-main" type="submit" style="width:100%;margin-top:14px">
+                    Submit Complaint
+                </button>
+            </form>
+
+            <div class="card">
+                <span class="eyebrow">My Complaints</span>
+
+                <h2>Complaint History</h2>
+
+                <div id="complaintList" class="complaint-list">
+                    <div class="card">Loading complaints...</div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="{% static 'js/complaints.js' %}?v=10"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

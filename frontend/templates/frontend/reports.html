@@ -1,0 +1,186 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Reports | PARK-IQ AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+<header class="site-header no-print">
+    <nav class="nav">
+        <a class="logo" href="{% url 'home' %}">
+            <span>PARK</span>-IQ AI
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'camera' %}">Camera</a>
+            <a href="/admin/">Superuser Admin</a>
+            <span class="nav-user">{{ request.user.username }}</span>
+            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="shell">
+
+    <div class="user-banner no-print">
+        <span>
+            Admin reports for <strong>{{ request.user.username }}</strong>
+        </span>
+
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="page-head">
+        <span class="eyebrow">Reports & Analytics</span>
+
+        <h1 class="page-title">
+            Parking performance, revenue and booking reports.
+        </h1>
+
+        <p class="muted">
+            Generate a quick operational report using live booking, slot and payment data.
+        </p>
+    </section>
+
+    <section class="report-actions no-print">
+        <button class="btn-main" type="button" id="refreshReportBtn">
+            Refresh Report
+        </button>
+
+        <button class="btn-soft" type="button" id="exportReportBtn">
+            Export CSV
+        </button>
+
+        <button class="btn-soft" type="button" onclick="window.print()">
+            Print Report
+        </button>
+    </section>
+
+    <section class="grid-4 report-stats">
+        <div class="card">
+            <span class="muted">Total Slots</span>
+            <strong class="big" id="totalSlots">0</strong>
+        </div>
+
+        <div class="card">
+            <span class="muted">Occupied Slots</span>
+            <strong class="big" id="occupiedSlots">0</strong>
+        </div>
+
+        <div class="card">
+            <span class="muted">Occupancy Rate</span>
+            <strong class="big" id="occupancyRate">0%</strong>
+        </div>
+
+        <div class="card">
+            <span class="muted">Total Revenue</span>
+            <strong class="big" id="totalRevenue">₹0</strong>
+        </div>
+    </section>
+
+    <section class="reports-grid">
+
+        <div class="card">
+            <span class="eyebrow">Booking Summary</span>
+            <h2>Status Breakdown</h2>
+
+            <div class="report-list">
+                <div>
+                    <span>Reserved</span>
+                    <strong id="reservedCount">0</strong>
+                </div>
+
+                <div>
+                    <span>Active</span>
+                    <strong id="activeCount">0</strong>
+                </div>
+
+                <div>
+                    <span>Completed</span>
+                    <strong id="completedCount">0</strong>
+                </div>
+
+                <div>
+                    <span>Cancelled</span>
+                    <strong id="cancelledCount">0</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <span class="eyebrow">Payment Summary</span>
+            <h2>Payment Status</h2>
+
+            <div class="report-list">
+                <div>
+                    <span>Paid</span>
+                    <strong id="paidCount">0</strong>
+                </div>
+
+                <div>
+                    <span>Pending</span>
+                    <strong id="pendingCount">0</strong>
+                </div>
+
+                <div>
+                    <span>Refunded</span>
+                    <strong id="refundedCount">0</strong>
+                </div>
+
+                <div>
+                    <span>Failed</span>
+                    <strong id="failedCount">0</strong>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="card report-table-card">
+        <div class="section-head">
+            <span class="eyebrow">Booking Manifest</span>
+            <h2>Latest bookings report</h2>
+        </div>
+
+        <div class="table-wrap">
+            <table class="report-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Parking</th>
+                        <th>Slot</th>
+                        <th>Vehicle</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody id="reportTable">
+                    <tr>
+                        <td colspan="8">Loading report...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast no-print"></div>
+
+<script src="{% static 'js/reports.js' %}?v=10"></script>
+<script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register | PARK-IQ AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=210">
+</head>
+
+<body class="auth-page">
+
+<section class="auth-wrapper auth-register-wrapper">
+
+    <div class="auth-glow auth-glow-one"></div>
+    <div class="auth-glow auth-glow-two"></div>
+
+    <div class="register-shell">
+
+        <div class="register-card">
+
+            <div class="register-card-head">
+                <a href="{% url 'home' %}" class="auth-card-logo">
+                    <span>PARK</span>-IQ AI
+                </a>
+
+                <span class="auth-role">Driver / Customer Registration</span>
+            </div>
+
+            <h1 class="register-title">Create User Account</h1>
+
+            <p class="register-subtitle">
+                Create a driver account to book parking slots, manage vehicles,
+                make payments, receive notifications, and view navigation after admin approval.
+            </p>
+
+            {% if messages %}
+                <div class="auth-messages">
+                    {% for message in messages %}
+                        <div class="auth-message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="register-form">
+                {% csrf_token %}
+
+                <div class="register-grid">
+                    <div class="auth-field">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Enter username" required>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="Enter email address">
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="phone">Phone Number</label>
+                        <input type="text" id="phone" name="phone" placeholder="Enter phone number">
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Create password" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit register-submit-btn">
+                    Register as User
+                </button>
+            </form>
+
+            <div class="register-footer">
+                <span>Already registered?</span>
+
+                <a href="{% url 'login' %}" class="register-login-btn">
+                    Login Now
+                </a>
+            </div>
+
+            <div class="register-bottom-note">
+                <a href="{% url 'home' %}">← Back to Home</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html>

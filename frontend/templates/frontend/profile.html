@@ -1,0 +1,210 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Profile | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'smart_map' %}">Smart Map</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'assistant' %}">AI Assistant</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Profile for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'parking_grid' %}">
+                Book Parking
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">User Profile</span>
+
+            <h1 class="page-title">
+                Manage your driver account and safety tools.
+            </h1>
+
+            <p class="muted">
+                View your account details, booking activity, vehicles, quick actions and emergency support panel.
+            </p>
+        </section>
+
+        <section class="profile-layout">
+
+            <div class="card profile-card-main">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profileAvatar">
+                        U
+                    </div>
+
+                    <div>
+                        <span class="eyebrow">Driver Account</span>
+                        <h2 id="profileName">Loading...</h2>
+                        <p class="muted" id="profileEmail">Checking profile...</p>
+                    </div>
+                </div>
+
+                <div class="profile-grid">
+                    <div>
+                        <span>Username</span>
+                        <strong id="username">--</strong>
+                    </div>
+
+                    <div>
+                        <span>Email</span>
+                        <strong id="email">--</strong>
+                    </div>
+
+                    <div>
+                        <span>Phone</span>
+                        <strong id="phone">--</strong>
+                    </div>
+
+                    <div>
+                        <span>Role</span>
+                        <strong id="role">--</strong>
+                    </div>
+                </div>
+
+                <div class="profile-actions">
+                    <a class="btn-main" href="{% url 'vehicles' %}">Manage Vehicles</a>
+                    <a class="btn-soft" href="{% url 'bookings' %}">My Bookings</a>
+                    <a class="btn-soft" href="{% url 'notifications' %}">Notifications</a>
+                </div>
+            </div>
+
+            <div class="card profile-stats-card">
+                <span class="eyebrow">Activity Summary</span>
+
+                <div class="profile-stats">
+                    <div>
+                        <strong id="totalBookings">0</strong>
+                        <span>Total Bookings</span>
+                    </div>
+
+                    <div>
+                        <strong id="activeBookings">0</strong>
+                        <span>Active</span>
+                    </div>
+
+                    <div>
+                        <strong id="vehicleCount">0</strong>
+                        <span>Vehicles</span>
+                    </div>
+
+                    <div>
+                        <strong id="unreadNotifications">0</strong>
+                        <span>Unread Alerts</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="profile-layout">
+
+            <div class="card">
+                <span class="eyebrow">Safety & SOS</span>
+
+                <h2>Emergency Support Panel</h2>
+
+                <p class="muted">
+                    Use this panel during parking-area emergencies. It creates a local alert message and guides you to
+                    contact help.
+                </p>
+
+                <div class="sos-box">
+                    <button class="sos-button" id="sosBtn" type="button">
+                        SOS
+                    </button>
+
+                    <div>
+                        <h3>Quick Safety Alert</h3>
+                        <p class="muted">
+                            Sends a visible safety alert on this page. For real emergencies, contact local emergency
+                            services immediately.
+                        </p>
+                    </div>
+                </div>
+
+                <div id="sosStatus" class="sos-status">
+                    Safety system ready.
+                </div>
+            </div>
+
+            <div class="card">
+                <span class="eyebrow">Incident Report</span>
+
+                <h2>Report a Parking Issue</h2>
+
+                <p class="muted">
+                    Report safety, access, payment or vehicle-related parking issues.
+                </p>
+
+                <form id="incidentForm">
+                    <select name="type" required>
+                        <option value="">Select issue type</option>
+                        <option value="security">Security concern</option>
+                        <option value="payment">Payment issue</option>
+                        <option value="vehicle">Vehicle issue</option>
+                        <option value="parking">Parking access issue</option>
+                        <option value="other">Other</option>
+                    </select>
+
+                    <textarea name="message" rows="4" placeholder="Describe the issue..." required></textarea>
+
+                    <button class="btn-main" type="submit" style="width:100%;margin-top:12px">
+                        Submit Report
+                    </button>
+                </form>
+
+                <div id="incidentList" class="incident-list">
+                    <p class="muted">No incident reports submitted in this session.</p>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="{% static 'js/profile.js' %}?v=10"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

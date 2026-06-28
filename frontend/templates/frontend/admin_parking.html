@@ -1,0 +1,214 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Admin Parking Management | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'dashboard' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+                <a href="{% url 'reports' %}">Reports</a>
+                <a href="{% url 'admin_parking' %}">Parking</a>
+                <a href="{% url 'admin_wallets' %}">Wallets</a>
+                <a href="{% url 'admin_complaints' %}">Complaints</a>
+                <a href="{% url 'admin_notifications' %}">Notifications</a>
+
+                {% if request.user.is_superuser %}
+                <a href="/admin/">Superuser Panel</a>
+                {% endif %}
+
+                <span class="nav-user">{{ request.user.username }}</span>
+                <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell admin-parking-page">
+
+        <div class="user-banner">
+            <span>
+                Parking management for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'dashboard' %}">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <section class="page-head admin-parking-hero">
+            <span class="eyebrow">Admin Parking Control</span>
+
+            <h1 class="page-title">
+                Add parking areas and manage slots.
+            </h1>
+
+            <p class="muted">
+                This page is for parking managers. Superuser panel is not required for daily slot management.
+            </p>
+        </section>
+
+        <section class="grid-2">
+
+            <form class="card" id="areaForm">
+                <span class="eyebrow">Add Parking Area</span>
+                <h3>Create new parking location</h3>
+
+                <label>Area Name</label>
+                <input name="name" placeholder="Example: Beach Road Smart Parking" required>
+
+                <label>Address</label>
+                <textarea name="address" placeholder="Full address" required></textarea>
+
+                <label>Latitude</label>
+                <input name="latitude" type="number" step="0.000001" placeholder="11.2588" required>
+
+                <label>Longitude</label>
+                <input name="longitude" type="number" step="0.000001" placeholder="75.7804" required>
+
+                <label>Total Slots</label>
+                <input name="total_slots" type="number" min="1" value="20" required>
+
+                <label>Hourly Rate</label>
+                <input name="hourly_rate" type="number" step="0.01" min="1" value="30" required>
+
+                <label>Security Level</label>
+                <input name="security_level" value="CCTV + QR Access">
+
+                <label>Parking Image</label>
+                <input name="image" type="file" accept="image/*">
+
+                <button class="btn-main" type="submit">
+                    Save Parking Area
+                </button>
+            </form>
+
+            <form class="card" id="slotForm">
+                <span class="eyebrow">Add Single Slot</span>
+                <h3>Create one parking slot</h3>
+
+                <label>Parking Area</label>
+                <select name="parking_area" id="slotAreaSelect" required>
+                    <option value="">Loading areas...</option>
+                </select>
+
+                <label>Slot Number</label>
+                <input name="slot_number" placeholder="Example: A001" required>
+
+                <label>Status</label>
+                <select name="status">
+                    <option value="available">Available</option>
+                    <option value="reserved">Reserved</option>
+                    <option value="occupied">Occupied</option>
+                    <option value="maintenance">Maintenance</option>
+                </select>
+
+                <label>Slot Type</label>
+                <select name="slot_type" id="slotType">
+                    <option value="standard">Standard</option>
+                    <option value="ev">EV Charging</option>
+                    <option value="vip">VIP</option>
+                    <option value="accessible">Accessible</option>
+                </select>
+
+                <label>EV Charger</label>
+                <select name="has_ev_charger" id="hasEvCharger">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+
+                <label>Charger Status</label>
+                <select name="charger_status">
+                    <option value="none">Not EV</option>
+                    <option value="available">Available</option>
+                    <option value="charging">Charging</option>
+                    <option value="offline">Offline</option>
+                </select>
+
+                <label>Floor</label>
+                <input name="floor" value="G">
+
+                <button class="btn-main" type="submit">
+                    Save Slot
+                </button>
+            </form>
+
+        </section>
+
+        <section class="card">
+            <div class="tools">
+                <select id="generateAreaSelect">
+                    <option value="">Select area for auto slot generation</option>
+                </select>
+
+                <input id="slotPrefix" placeholder="Prefix" value="A">
+
+                <input id="generateCount" type="number" min="1" value="20" placeholder="Count">
+
+                <input id="evEvery" type="number" min="0" value="8" placeholder="EV every">
+
+                <button class="btn-main" id="generateBtn" type="button">
+                    Generate Slots
+                </button>
+            </div>
+
+            <p class="muted">
+                Example: Prefix A, Count 20 creates A001 to A020. EV Every 8 makes A008 and A016 EV slots.
+            </p>
+        </section>
+
+        <section class="card">
+            <div class="tools">
+                <input id="parkingSearch" type="search" placeholder="Search area, address, slot...">
+
+                <select id="areaFilter">
+                    <option value="">All Areas</option>
+                </select>
+
+                <button class="btn-main" id="refreshBtn" type="button">
+                    Refresh
+                </button>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Parking Areas</span>
+            <h2>Database parking locations</h2>
+
+            <div id="areaList" class="grid-3">
+                <div class="card">Loading areas...</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <span class="eyebrow">Parking Slots</span>
+            <h2>Slots created by admin</h2>
+
+            <div id="slotList" class="slot-grid">
+                <div class="card">Loading slots...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="{% static 'js/admin_parking.js' %}?v=100"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

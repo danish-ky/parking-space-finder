@@ -1,0 +1,232 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Camera Monitoring | PARK-IQ AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=900">
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav class="nav">
+        <a class="logo" href="{% url 'home' %}">
+            <span>PARK</span>-IQ AI
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="/admin/">Superuser Admin</a>
+            <span class="nav-user">{{ request.user.username }}</span>
+            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="shell camera-monitor-page">
+
+    <div class="user-banner">
+        <span>
+            Admin camera monitoring for <strong>{{ request.user.username }}</strong>
+        </span>
+
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="page-head camera-page-head">
+        <span class="eyebrow">AI Camera Monitoring</span>
+
+        <h1 class="page-title">
+            Smart CCTV vehicle detection console.
+        </h1>
+
+        <p class="muted">
+            This module simulates OpenCV / YOLO-based vehicle detection, illegal parking alerts,
+            slot occupancy scanning and live security monitoring.
+        </p>
+    </section>
+
+    <section class="premium-camera-layout">
+
+        <div class="card premium-camera-main">
+
+            <div class="premium-camera-top">
+                <div>
+                    <span class="eyebrow">Camera Feed 01</span>
+                    <h3>Entrance / Parking Zone A</h3>
+
+                    <p class="muted">
+                        Live AI scan area • YOLOv8 simulation • Zone A
+                    </p>
+                </div>
+
+                <div class="camera-status-stack">
+                    <span class="live-badge" id="cameraLiveStatus">● Live</span>
+                    <small id="cameraTime">--:--:--</small>
+                </div>
+            </div>
+
+            <div class="camera-ai-toolbar">
+
+                <div class="camera-mode-box">
+                    <label for="cameraMode">Detection Mode</label>
+
+                    <select id="cameraMode">
+                        <option value="normal">Normal Scan</option>
+                        <option value="peak">Peak Hour Scan</option>
+                        <option value="security">Security Watch</option>
+                        <option value="night">Night Vision</option>
+                    </select>
+                </div>
+
+                <div class="camera-ai-status">
+                    <span>AI Engine</span>
+                    <strong id="aiEngineStatus">Ready</strong>
+                </div>
+
+                <div class="camera-ai-status">
+                    <span>Confidence</span>
+                    <strong id="confidenceValue">0%</strong>
+                </div>
+
+                <div class="confidence-meter">
+                    <span id="confidenceBar"></span>
+                </div>
+
+            </div>
+
+            <div class="camera-feed premium-camera-feed" id="cameraFeed">
+
+                <video id="deviceCameraVideo" autoplay playsinline muted></video>
+
+                <div class="camera-grid-lines"></div>
+                <div class="scan-line"></div>
+                <div class="camera-road"></div>
+                <div class="camera-lens-glow"></div>
+
+                <div class="slot-box slot-a" data-slot="A001">
+                    A001
+                    <small>Free</small>
+                </div>
+
+                <div class="slot-box slot-b occupied" data-slot="A002">
+                    A002
+                    <small>Busy</small>
+                </div>
+
+                <div class="slot-box slot-c" data-slot="A003">
+                    A003
+                    <small>Free</small>
+                </div>
+
+                <div class="detected-car car-one" id="vehicleBoxOne">
+                    <span>CAR</span>
+                    <small id="vehicleOneConfidence">92%</small>
+                </div>
+
+                <div class="detected-car car-two warning" id="vehicleBoxTwo">
+                    <span>ALERT</span>
+                    <small id="vehicleTwoConfidence">74%</small>
+                </div>
+
+                <div class="plate-box" id="plateBox">
+                    KL-58-BK-1122
+                </div>
+
+                <div class="camera-overlay">
+                    <strong>YOLOv8 Vehicle Detection Simulation</strong>
+                    <span id="scanStatusText">System ready for detection</span>
+                </div>
+
+            </div>
+
+            <div class="camera-actions premium-camera-actions">
+                <button class="btn-main" type="button" id="runDetectionBtn">
+                    Run Detection
+                </button>
+
+                <button class="btn-soft" type="button" id="refreshCameraBtn">
+                    Refresh Feed
+                </button>
+
+                <button class="btn-soft" type="button" id="deviceCameraBtn">
+                    Use Device Camera
+                </button>
+
+                <button class="btn-soft danger" type="button" id="stopCameraBtn">
+                    Stop Camera
+                </button>
+            </div>
+
+        </div>
+
+        <aside class="card premium-camera-panel">
+            <span class="eyebrow">Live Detection Stats</span>
+
+            <div class="camera-stat">
+                <span>Vehicles Detected</span>
+                <strong id="vehicleDetected">0</strong>
+            </div>
+
+            <div class="camera-stat">
+                <span>Empty Slots</span>
+                <strong id="emptySlots">0</strong>
+            </div>
+
+            <div class="camera-stat">
+                <span>Occupied Slots</span>
+                <strong id="cameraOccupied">0</strong>
+            </div>
+
+            <div class="camera-stat danger">
+                <span>Security Alerts</span>
+                <strong id="securityAlerts">0</strong>
+            </div>
+
+            <div class="camera-stat">
+                <span>Last Plate Scan</span>
+                <strong id="lastPlateScan">N/A</strong>
+            </div>
+
+            <div class="camera-stat">
+                <span>Camera Health</span>
+                <strong id="cameraHealth">98%</strong>
+            </div>
+        </aside>
+
+    </section>
+
+    <section class="section premium-event-section">
+        <div class="section-head">
+            <span class="eyebrow">Security Event Feed</span>
+            <h2>AI generated parking events</h2>
+            <p class="muted">
+                Detection logs, slot status updates and security alerts appear here.
+            </p>
+        </div>
+
+        <div class="card">
+            <div id="cameraEvents" class="camera-events premium-camera-events">
+                <div class="event-item">
+                    <strong>System ready</strong>
+                    <span>Camera monitoring engine initialized.</span>
+                    <small>Ready</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="{% static 'js/camera.js' %}?v=900"></script>
+
+</body>
+</html>

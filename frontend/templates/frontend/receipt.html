@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt | PARK-IQ AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header no-print">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="#" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner no-print">
+            <span>
+                Receipt for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'bookings' %}">
+                Back to Bookings
+            </a>
+        </div>
+
+        <section class="receipt-card card">
+            <div class="receipt-header">
+                <div>
+                    <span class="eyebrow">Receipt & QR Access</span>
+                    <h1>Booking Receipt</h1>
+                    <p class="muted">PARK-IQ AI Intelligent Parking Space Finder</p>
+                </div>
+
+                <div class="receipt-logo">
+                    PARK-IQ
+                </div>
+            </div>
+
+            <div id="receipt">
+                Loading receipt...
+            </div>
+
+            <div class="receipt-actions no-print">
+                <button class="btn-main" type="button" onclick="window.print()">
+                    Print Receipt
+                </button>
+
+                <a class="btn-soft" href="{% url 'bookings' %}">
+                    Back to Bookings
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const bookingId = location.pathname.split('/').filter(Boolean).pop();
+
+        async function loadReceipt() {
+            const response = await fetch(`/api/bookings/detail/${bookingId}/`, {
+                credentials: "same-origin"
+            });
+
+            const booking = await response.json();
+
+            const navigationButton = booking.navigation_url
+                ? `<a class="btn-main no-print" target="_blank" href="${booking.navigation_url}">Navigate with Google Maps</a>`
+                : "";
+
+            document.getElementById("receipt").innerHTML = `
+            <div class="receipt-grid">
+                <div>
+                    <span>Booking ID</span>
+                    <strong>#${booking.id}</strong>
+                </div>
+
+                <div>
+                    <span>User</span>
+                    <strong>${booking.user_name || "User"}</strong>
+                </div>
+
+                <div>
+                    <span>Parking Area</span>
+                    <strong>${booking.parking_area || "Parking Area"}</strong>
+                </div>
+
+                <div>
+                    <span>Slot Number</span>
+                    <strong>${booking.slot_number || "N/A"}</strong>
+                </div>
+
+                <div>
+                    <span>Vehicle</span>
+                    <strong>${booking.vehicle_number || "N/A"}</strong>
+                </div>
+
+                <div>
+                    <span>Status</span>
+                    <strong>${booking.status || "reserved"}</strong>
+                </div>
+
+                <div>
+                    <span>Payment Status</span>
+                    <strong>${booking.payment_status || "pending"}</strong>
+                </div>
+
+                <div>
+                    <span>Amount</span>
+                    <strong>₹${Number(booking.amount || 0).toFixed(2)}</strong>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                ${booking.qr_code_url
+                    ? `<img class="qr-img" src="${booking.qr_code_url}" alt="Booking QR Code">`
+                    : `<p class="muted">QR code not available.</p>`
+                }
+
+                <div>
+                    <h3>QR Parking Access</h3>
+                    <p class="muted">
+                        Show this QR code at the parking entry/exit point. 
+                        Navigation is available after admin gives access.
+                    </p>
+
+                    ${navigationButton}
+                </div>
+            </div>
+        `;
+        }
+
+        loadReceipt();
+    </script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

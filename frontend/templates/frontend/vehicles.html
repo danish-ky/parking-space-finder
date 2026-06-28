@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicles | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'assistant' %}">AI Assistant</a>
+                <a href="{% url 'subscriptions' %}">Plans</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Logged in as <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'parking_grid' %}">
+                Book Parking
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">Vehicle Management</span>
+
+            <h1 class="page-title">
+                Add and manage your vehicles.
+            </h1>
+
+            <p class="muted">
+                Save your vehicle details and attach a vehicle while booking parking slots.
+            </p>
+        </section>
+
+        <section class="grid-3">
+
+            <form class="card" id="vehicleForm">
+                <h3>Add Vehicle</h3>
+
+                <p class="muted">
+                    Enter vehicle details. Vehicle number should be unique.
+                </p>
+
+                <input name="vehicle_number" type="text" placeholder="Vehicle number e.g. KL 11 AB 1234" required>
+
+                <select name="vehicle_type" required>
+                    <option value="car">Car</option>
+                    <option value="bike">Bike</option>
+                    <option value="ev">Electric Vehicle</option>
+                    <option value="van">Van</option>
+                </select>
+
+                <input name="brand" type="text" placeholder="Brand / Model e.g. Hyundai i20">
+
+                <input name="color" type="text" placeholder="Color e.g. White">
+
+                <button class="btn-main" type="submit" style="width:100%;margin-top:12px">
+                    Save Vehicle
+                </button>
+            </form>
+
+            <div class="card" style="grid-column:span 2">
+                <div class="d-flex-between">
+                    <div>
+                        <h3>My Vehicles</h3>
+                        <p class="muted">
+                            These vehicles can be selected during parking booking.
+                        </p>
+                    </div>
+
+                    <button class="btn-soft" type="button" id="refreshVehiclesBtn">
+                        Refresh
+                    </button>
+                </div>
+
+                <div id="vehicleList" class="vehicle-list">
+                    <div class="card">Loading vehicles...</div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="{% static 'js/vehicles.js' %}?v=20"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>AI Assistant | PARK-IQ AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'smart_map' %}">Smart Map</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="#" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                AI Assistant for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'parking_grid' %}">
+                Open Parking Finder
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">AI Parking Assistant</span>
+
+            <h1 class="page-title">
+                Ask PARK-IQ for smart parking help.
+            </h1>
+
+            <p class="muted">
+                Ask about available slots, EV parking, demand prediction, cheapest parking, bookings, navigation and
+                payments.
+            </p>
+        </section>
+
+        <section class="assistant-layout">
+
+            <div class="card assistant-card">
+                <div class="assistant-header">
+                    <div class="assistant-avatar">🤖</div>
+
+                    <div>
+                        <h3>PARK-IQ Assistant</h3>
+                        <p class="muted">Database-connected parking assistant</p>
+                    </div>
+                </div>
+
+                <div id="chatBox" class="chat-box">
+                    <div class="chat-message bot">
+                        <strong>PARK-IQ:</strong>
+                        <p>
+                            Hello {{ request.user.username }}. I can help you find available slots, EV parking,
+                            demand predictions, payment status and navigation.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="assistant-input">
+                    <input id="assistantQuestion" type="text" placeholder="Example: Find available EV parking">
+
+                    <button class="btn-main" id="askBtn" type="button">
+                        Ask
+                    </button>
+                </div>
+
+                <div class="quick-prompts">
+                    <button type="button" class="btn-soft quickPrompt" data-question="Find available parking">
+                        Available Parking
+                    </button>
+
+                    <button type="button" class="btn-soft quickPrompt" data-question="Find EV parking">
+                        EV Parking
+                    </button>
+
+                    <button type="button" class="btn-soft quickPrompt" data-question="Show demand prediction">
+                        Demand Prediction
+                    </button>
+
+                    <button type="button" class="btn-soft quickPrompt" data-question="How do I get navigation?">
+                        Navigation Help
+                    </button>
+                </div>
+            </div>
+
+            <div class="card assistant-side">
+                <span class="eyebrow">Live Intelligence</span>
+
+                <h3>Assistant can answer</h3>
+
+                <div class="mini-feature">
+                    <strong>Available Slots</strong>
+                    <span>Checks live parking slot count</span>
+                </div>
+
+                <div class="mini-feature">
+                    <strong>EV Parking</strong>
+                    <span>Finds EV charging supported areas</span>
+                </div>
+
+                <div class="mini-feature">
+                    <strong>AI Demand</strong>
+                    <span>Reads prediction API data</span>
+                </div>
+
+                <div class="mini-feature">
+                    <strong>Navigation</strong>
+                    <span>Guides user after admin access</span>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="{% static 'js/assistant.js' %}?v=10"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

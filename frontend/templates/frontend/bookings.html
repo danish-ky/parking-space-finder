@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bookings | PARK-IQ AI</title>
+
+    <!-- CSRF token for bookings.js POST requests -->
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'home' %}">Home</a>
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'assistant' %}">AI Assistant</a>
+                <a href="{% url 'subscriptions' %}">Plans</a>
+                <a href="{% url 'complaints' %}">Complaints</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="{% url 'logout' %}" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Logged in as <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'parking_grid' %}">
+                Book another slot
+            </a>
+        </div>
+
+        <section class="page-head">
+            <span class="eyebrow">Booking Management</span>
+
+            <h1 class="page-title">
+                Manage reservations, QR access, payments and navigation.
+            </h1>
+
+            <p class="muted">
+                Reserved bookings wait for admin approval. Once admin gives access, your booking becomes active and
+                Google Maps navigation becomes available.
+            </p>
+        </section>
+
+        <section class="card">
+
+            <div class="tools">
+                <input id="bookingSearch" type="search" placeholder="Search booking, parking area, slot, status...">
+
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="reserved">Reserved</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+
+                <button class="btn-main" id="refreshBtn" type="button">
+                    Refresh
+                </button>
+            </div>
+
+            <div class="booking-info-box">
+                <div>
+                    <strong>Reserved</strong>
+                    <span>Waiting for admin access approval</span>
+                </div>
+
+                <div>
+                    <strong>Active</strong>
+                    <span>Access granted and navigation unlocked</span>
+                </div>
+
+                <div>
+                    <strong>Completed</strong>
+                    <span>Checkout done and receipt available</span>
+                </div>
+            </div>
+
+            <div id="bookingList" class="table-list">
+                <div class="card">
+                    Loading bookings...
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- v=50 avoids old cached bookings.js -->
+    <script src="{% static 'js/bookings.js' %}?v=300"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,126 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | PARK-IQ AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=300">
+</head>
+
+<body class="auth-page">
+
+<section class="auth-wrapper admin-auth-wrapper">
+
+    <div class="auth-glow auth-glow-one"></div>
+    <div class="auth-glow auth-glow-two"></div>
+
+    <div class="auth-layout admin-auth-layout">
+
+        <div class="auth-info admin-auth-info">
+            <a href="{% url 'home' %}" class="auth-logo">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <span class="auth-badge admin-badge">Unified Secure Login</span>
+
+            <h1>
+                One login for users and parking admins.
+            </h1>
+
+            <p>
+                Login with your account. PARK-IQ AI will automatically open the correct dashboard
+                based on your role. Users can book parking, while admins can manage slots,
+                bookings, payments and access approval.
+            </p>
+
+            <div class="auth-points admin-points">
+                <div>
+                    <strong>User Access</strong>
+                    <small>Book slots and manage vehicles</small>
+                </div>
+
+                <div>
+                    <strong>Admin Access</strong>
+                    <small>Manage parking and bookings</small>
+                </div>
+
+                <div>
+                    <strong>Secure Routing</strong>
+                    <small>Role-based page access</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-card admin-login-card">
+
+            <div class="auth-card-head">
+                <a href="{% url 'home' %}" class="auth-card-logo">
+                    <span>PARK</span>-IQ AI
+                </a>
+
+                <span class="auth-role admin-role">User / Admin Access</span>
+            </div>
+
+            <h2>Login</h2>
+
+            <p class="auth-subtitle">
+                Enter your username and password. We will open your correct account area automatically.
+            </p>
+
+            {% if messages %}
+                <div class="auth-messages">
+                    {% for message in messages %}
+                        <div class="auth-message {{ message.tags }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post" class="auth-form">
+                {% csrf_token %}
+
+                <div class="auth-field">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter username" required>
+                </div>
+
+                <div class="auth-field">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="auth-submit admin-submit">
+                    Login
+                </button>
+            </form>
+
+            <div class="auth-footer admin-login-footer">
+                <span>New driver?</span>
+
+                <a href="{% url 'register' %}" class="create-account-btn">
+                    Create Account
+                </a>
+            </div>
+
+            <div class="auth-switch admin-superuser-link">
+                <span>Superuser panel?</span>
+                <a href="/admin/">
+                    Django Admin
+                </a>
+            </div>
+
+            <div class="register-bottom-note">
+                <a href="{% url 'home' %}">← Back to Home</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+</body>
+</html>

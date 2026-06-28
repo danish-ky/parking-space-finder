@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Admin Wallet Monitoring | PARK-IQ AI</title>
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav class="nav">
+        <a class="logo" href="{% url 'home' %}">
+            <span>PARK</span>-IQ AI
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'reports' %}">Reports</a>
+            <a href="{% url 'admin_complaints' %}">Complaints</a>
+            <a href="{% url 'admin_notifications' %}">Send Notifications</a>
+            <a href="{% url 'admin_wallets' %}">Wallets</a>
+            <a href="/admin/">Superuser Admin</a>
+
+            <span class="nav-user">{{ request.user.username }}</span>
+
+            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="shell">
+
+    <div class="user-banner">
+        <span>
+            Admin wallet monitoring for <strong>{{ request.user.username }}</strong>
+        </span>
+
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="page-head">
+        <span class="eyebrow">Wallet Monitoring</span>
+
+        <h1 class="page-title">
+            Track user wallet balances and transactions.
+        </h1>
+
+        <p class="muted">
+            View wallet top-ups, wallet payments, refunds, current balance and recent activity.
+        </p>
+    </section>
+
+    <section class="grid-4 wallet-admin-stats">
+        <div class="card">
+            <span class="muted">Wallet Users</span>
+            <strong class="big" id="walletUsers">0</strong>
+        </div>
+
+        <div class="card">
+            <span class="muted">Total Balance</span>
+            <strong class="big" id="totalBalance">₹0</strong>
+        </div>
+
+        <div class="card">
+            <span class="muted">Total Credit</span>
+            <strong class="big" id="totalCredit">₹0</strong>
+        </div>
+
+        <div class="card">
+            <span class="muted">Total Debit</span>
+            <strong class="big" id="totalDebit">₹0</strong>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="tools">
+            <input id="walletSearch" type="search" placeholder="Search user, email, transaction...">
+
+            <button class="btn-main" type="button" id="refreshWalletBtn">
+                Refresh
+            </button>
+
+            <button class="btn-soft" type="button" id="exportWalletBtn">
+                Export CSV
+            </button>
+        </div>
+
+        <div id="adminWalletList" class="admin-wallet-list">
+            <div class="card">Loading wallet data...</div>
+        </div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="{% static 'js/admin_wallets.js' %}?v=10"></script>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payments & Refunds | PARK-IQ AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=401">
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav class="nav">
+        <a class="logo" href="{% url 'home' %}">
+            <span>PARK</span>-IQ AI
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'admin_parking' %}">Manage Parking</a>
+            <a href="{% url 'reports' %}">Reports</a>
+            <a href="{% url 'admin_wallets' %}">Wallets</a>
+            <a href="{% url 'admin_payments' %}">Payments & Refunds</a>
+
+            <a class="nav-btn" href="{% url 'logout' %}">
+                Logout
+            </a>
+        </div>
+    </nav>
+</header>
+
+<main class="shell">
+
+    <section class="section">
+        <div class="section-head">
+            <span class="eyebrow">Admin Finance</span>
+            <h2>Payments & Refunds</h2>
+            <p class="muted">
+                Track booking payments, Razorpay payments, wallet payments, discounts and refund status.
+            </p>
+        </div>
+
+        <div class="stat-row">
+            <div class="card">
+                <span class="muted">Total Paid / Refunded Value</span>
+                <strong class="big" id="adminPaymentTotal">₹0.00</strong>
+            </div>
+
+            <div class="card">
+                <span class="muted">Paid Payments</span>
+                <strong class="big" id="adminPaymentPaid">0</strong>
+            </div>
+
+            <div class="card">
+                <span class="muted">Refunded Payments</span>
+                <strong class="big" id="adminPaymentRefunds">0</strong>
+            </div>
+
+            <div class="card">
+                <span class="muted">Refund Amount</span>
+                <strong class="big" id="adminRefundAmount">₹0.00</strong>
+            </div>
+        </div>
+
+        <div class="card admin-payment-filters">
+            <input id="adminPaymentSearch" placeholder="Search booking, user, Razorpay ID, transaction ID...">
+
+            <select id="adminPaymentStatusFilter">
+                <option value="">All Payment Status</option>
+                <option value="pending">Pending</option>
+                <option value="paid">Paid</option>
+                <option value="failed">Failed</option>
+                <option value="refunded">Refunded</option>
+            </select>
+
+            <select id="adminRefundStatusFilter">
+                <option value="">All Refund Status</option>
+                <option value="none">No Refund</option>
+                <option value="pending">Pending</option>
+                <option value="refunded">Refunded</option>
+                <option value="failed">Failed</option>
+            </select>
+
+            <select id="adminPaymentMethodFilter">
+                <option value="">All Methods</option>
+                <option value="razorpay">Razorpay</option>
+                <option value="wallet">Wallet</option>
+                <option value="upi">UPI</option>
+                <option value="card">Card</option>
+                <option value="cash">Cash</option>
+            </select>
+
+            <button class="btn-main" id="refreshAdminPaymentsBtn" type="button">
+                Refresh
+            </button>
+        </div>
+
+        <div id="adminPaymentsList" class="admin-payments-list">
+            <div class="card">Loading payments...</div>
+        </div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="{% static 'js/admin_payments.js' %}?v=401"></script>
+<script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+</html>

@@ -1,0 +1,142 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Payment | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="nav">
+            <a class="logo" href="{% url 'home' %}">
+                <span>PARK</span>-IQ AI
+            </a>
+
+            <div class="nav-links">
+                <a href="{% url 'parking_grid' %}">Find Parking</a>
+                <a href="{% url 'bookings' %}">Bookings</a>
+                <a href="{% url 'vehicles' %}">Vehicles</a>
+                <a href="{% url 'wallet' %}">Wallet</a>
+                <a href="{% url 'notifications' %}">Notifications</a>
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <a href="#" class="nav-btn" onclick="confirmLogout(event, '{{ request.user.username }}')">
+                    Logout
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="shell">
+
+        <div class="user-banner">
+            <span>
+                Payment for <strong>{{ request.user.username }}</strong>
+            </span>
+
+            <a href="{% url 'bookings' %}">
+                Back to Bookings
+            </a>
+        </div>
+
+        <section class="payment-layout">
+
+            <div class="card payment-card">
+                <span class="eyebrow">Secure Payment</span>
+
+                <h1>Complete Booking Payment</h1>
+
+                <p class="muted">
+                    Apply coupon if available and complete your booking payment.
+                </p>
+
+                <div id="bookingInfo" class="payment-summary">
+                    Loading booking details...
+                </div>
+
+                <div id="walletInfo" class="wallet-payment-info">
+                    Checking wallet balance...
+                </div>
+
+                <div class="coupon-box">
+                    <label for="couponCode">Coupon Code</label>
+
+                    <div class="coupon-row">
+                        <input id="couponCode" type="text" placeholder="Example: PARK10">
+                        <button class="btn-soft" type="button" id="applyCouponBtn">
+                            Apply
+                        </button>
+                    </div>
+
+                    <div id="couponInfo" class="muted">
+                        No coupon applied.
+                    </div>
+                </div>
+
+                <label for="method">Payment Method</label>
+
+                <select id="method">
+                    <option value="razorpay">Razorpay Online Payment</option>
+                    <option value="wallet">Wallet</option>
+                    <option value="upi">Demo UPI</option>
+                    <option value="card">Demo Card</option>
+                    <option value="cash">Cash</option>
+                </select>
+
+                <button class="btn-main" style="width:100%;margin-top:14px" id="payBtn" type="button">
+                    Pay Now
+                </button>
+
+                <a class="btn-soft" style="width:100%;margin-top:10px;text-align:center" href="{% url 'wallet' %}">
+                    Add Money to Wallet
+                </a>
+
+                <a class="btn-soft" style="width:100%;margin-top:10px;text-align:center" href="{% url 'bookings' %}">
+                    Cancel and Go Back
+                </a>
+            </div>
+
+            <div class="card payment-side">
+                <h3>Payment Options</h3>
+
+                <div class="mini-feature">
+                    <strong>Razorpay</strong>
+                    <span>Real test-mode online payment popup</span>
+                </div>
+
+                <div class="mini-feature">
+                    <strong>Wallet</strong>
+                    <span>Pay using PARK-IQ wallet balance</span>
+                </div>
+
+                <div class="mini-feature">
+                    <strong>Coupons</strong>
+                    <span>PARK10, EV20, WEEKEND50, FIRSTBOOK</span>
+                </div>
+
+                <div class="mini-feature">
+                    <strong>Receipt</strong>
+                    <span>QR receipt generated after payment</span>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="{% static 'js/payment.js' %}?v=100"></script>
+    <script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+
+</html>

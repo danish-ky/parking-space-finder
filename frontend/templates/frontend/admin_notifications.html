@@ -1,0 +1,196 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Admin Notifications | PARK-IQ AI</title>
+
+    <meta name="csrf-token" content="{{ csrf_token }}">
+
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=401">
+</head>
+
+<body>
+
+<header class="site-header">
+    <nav class="nav">
+        <a class="logo" href="{% url 'home' %}">
+            <span>PARK</span>-IQ AI
+        </a>
+
+        <div class="nav-links">
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'reports' %}">Reports</a>
+            <a href="{% url 'camera' %}">Camera</a>
+            <a href="/admin/">Superuser Admin</a>
+
+            <span class="nav-user">{{ request.user.username }}</span>
+
+            <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+</header>
+
+<main class="shell">
+
+    <div class="user-banner">
+        <span>
+            Admin Notification Center: <strong>{{ request.user.username }}</strong>
+        </span>
+
+        <a href="{% url 'dashboard' %}">
+            Back to Dashboard
+        </a>
+    </div>
+
+    <section class="page-head">
+        <span class="eyebrow">Notification Center</span>
+
+        <h1 class="page-title">
+            Send announcements and alerts to users.
+        </h1>
+
+        <p class="muted">
+            Send maintenance notices, parking updates, emergency alerts, promotional campaigns and general announcements.
+        </p>
+    </section>
+
+    <section class="admin-notification-layout">
+
+        <form class="card admin-notification-card" id="notificationForm">
+            <span class="eyebrow">Create Notification</span>
+
+            <h2>Send Message</h2>
+
+            <label for="notificationType">Notification Type</label>
+            <select id="notificationType" name="type" required>
+                <option value="general">General Announcement</option>
+                <option value="maintenance">Maintenance Notice</option>
+                <option value="emergency">Emergency Alert</option>
+                <option value="parking update">Parking Update</option>
+                <option value="promotion">Promotional Message</option>
+            </select>
+
+            <label for="notificationTitle">Title</label>
+            <input 
+                id="notificationTitle"
+                name="title" 
+                type="text" 
+                placeholder="Example: Maintenance at Cyber Park EV Hub" 
+                required
+            >
+
+            <label for="notificationMessage">Message</label>
+            <textarea 
+                id="notificationMessage"
+                name="message" 
+                rows="6" 
+                placeholder="Write notification message for users..." 
+                required
+            ></textarea>
+
+            <button class="btn-main" type="submit" style="width:100%;margin-top:14px">
+                Send to All Users
+            </button>
+        </form>
+
+        <div class="card admin-notification-preview">
+            <span class="eyebrow">Preview</span>
+
+            <h2 id="previewTitle">General Announcement</h2>
+
+            <p class="muted" id="previewMessage">
+                Your notification preview will appear here.
+            </p>
+
+            <div class="notification-preview-box">
+                <div class="notification-icon">🔔</div>
+
+                <div>
+                    <strong id="previewBoxTitle">Notification Title</strong>
+                    <p class="muted" id="previewBoxMessage">
+                        Notification message will be shown here.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mini-feature">
+                <strong>Users receive this in:</strong>
+                <span>/notifications/ page</span>
+            </div>
+
+            <div class="mini-feature">
+                <strong>Delivery type:</strong>
+                <span>Database notification</span>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="card">
+        <div class="section-head">
+            <span class="eyebrow">Admin Sent Notifications</span>
+            <h2>Latest system messages</h2>
+            <p class="muted">
+                Only notifications sent by admin from this page will appear here.
+            </p>
+        </div>
+
+        <div id="latestNotifications" class="latest-notifications-list">
+            <div class="card">
+                <h3>No admin notifications sent yet</h3>
+                <p class="muted">
+                    When admin sends a notification to users, it will appear here.
+                </p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const typeInput = document.getElementById("notificationType");
+    const titleInput = document.getElementById("notificationTitle");
+    const messageInput = document.getElementById("notificationMessage");
+
+    function updateNotificationPreview() {
+        const type = typeInput?.value || "general";
+        const title = titleInput?.value.trim() || "Notification Title";
+        const message = messageInput?.value.trim() || "Notification message will be shown here.";
+
+        const previewTitle = document.getElementById("previewTitle");
+        const previewMessage = document.getElementById("previewMessage");
+        const previewBoxTitle = document.getElementById("previewBoxTitle");
+        const previewBoxMessage = document.getElementById("previewBoxMessage");
+
+        if (previewTitle) {
+            previewTitle.textContent = type.replace(/\b\w/g, char => char.toUpperCase());
+        }
+
+        if (previewMessage) {
+            previewMessage.textContent = message;
+        }
+
+        if (previewBoxTitle) {
+            previewBoxTitle.textContent = title;
+        }
+
+        if (previewBoxMessage) {
+            previewBoxMessage.textContent = message;
+        }
+    }
+
+    typeInput?.addEventListener("change", updateNotificationPreview);
+    titleInput?.addEventListener("input", updateNotificationPreview);
+    messageInput?.addEventListener("input", updateNotificationPreview);
+</script>
+
+<script src="{% static 'js/admin_notifications.js' %}?v=401"></script>
+<script src="{% static 'js/logout_popup.js' %}?v=1"></script>
+
+</body>
+</html>
